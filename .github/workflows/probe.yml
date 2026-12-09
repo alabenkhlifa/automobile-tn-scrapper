@@ -1,0 +1,57 @@
+name: Probe automobile.tn access
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install
+        run: |
+          pip install httpx playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Probe with httpx (same headers as automobile_scraper.py)
+        run: |
+          python - <<'EOF'
+          import httpx, re
+          r = httpx.get(
+              "https://www.automobile.tn/fr/neuf",
+              timeout=30,
+              follow_redirects=True,
+              headers={
+                  "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36",
+                  "Accept": "text/html,application/xhtml+xml",
+                  "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.8",
+              },
+          )
+          title = re.search(r"<title>(.*?)</title>", r.text, re.S)
+          print("status:", r.status_code)
+          print("server:", r.headers.get("server"), "cf-ray:", r.headers.get("cf-ray"), "cf-mitigated:", r.headers.get("cf-mitigated"))
+          print("title:", title.group(1).strip() if title else None)
+          print("challenge page:", "challenge-platform" in r.text or "Just a moment" in r.text)
+          EOF
+
+      - name: Probe with headless Chromium
+        run: |
+          python - <<'EOF'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              page = browser.new_page(locale="fr-FR")
+              resp = page.goto("https://www.automobile.tn/fr/neuf", wait_until="domcontentloaded", timeout=60000)
+              print("first status:", resp.status if resp else None)
+              page.wait_for_timeout(15000)  # give a Cloudflare challenge time to clear
+              print("final url:", page.url)
+              print("title:", page.title())
+              print("brand links:", page.locator("a[href^='/fr/neuf/']").count())
+              browser.close()
+          EOF
