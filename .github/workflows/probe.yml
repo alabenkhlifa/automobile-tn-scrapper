@@ -1,7 +1,8 @@
 name: Probe automobile.tn access
 
 on:
-  workflow_dispatch:
+  push:
+    branches: [probe-automobile-tn]
 
 permissions:
   contents: read
