@@ -22,6 +22,7 @@ import asyncio
 import json
 import csv
 import re
+import unicodedata
 import sys
 import time
 import random
@@ -597,6 +598,9 @@ class AutomobileScraper:
 
     def _apply_spec(self, car: CarTrim, label: str, value: str, spec_map: dict):
         """Apply a single spec value to car"""
+        # Battery warranty ("8 ans ou 160.000 km") is neither the car warranty nor the capacity
+        if 'garantie batterie' in label:
+            return
         for key, (attr, pattern) in spec_map.items():
             if key in label:
                 current = getattr(car, attr, None)
@@ -623,16 +627,12 @@ class AutomobileScraper:
                             setattr(car, attr, int(float(val)))
                 break
 
-    # Map of French category heading -> CarTrim attribute
+    # Map of French category heading (lowercase, accents stripped) -> CarTrim attribute
     EQUIPMENT_CATEGORIES = {
-        "equipements de sécurité": "equipment_safety",
-        "equipements de securité": "equipment_safety",
-        "aides à la conduite": "equipment_driving_aids",
+        "equipements de securite": "equipment_safety",
         "aides a la conduite": "equipment_driving_aids",
-        "equipements extérieurs": "equipment_exterior",
         "equipements exterieurs": "equipment_exterior",
         "audio et communication": "equipment_audio",
-        "equipements intérieurs": "equipment_interior",
         "equipements interieurs": "equipment_interior",
         "equipements fonctionnels": "equipment_functional",
     }
@@ -652,7 +652,9 @@ class AutomobileScraper:
             first_cells = rows[0].find_all(['td', 'th'])
             if not first_cells:
                 continue
-            heading = first_cells[0].get_text(strip=True).lower()
+            # The site switches between "Equipements" and "Équipements"
+            heading = unicodedata.normalize('NFKD', first_cells[0].get_text(strip=True).lower())
+            heading = ''.join(c for c in heading if not unicodedata.combining(c))
 
             attr = self.EQUIPMENT_CATEGORIES.get(heading)
             if not attr:
