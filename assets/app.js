@@ -56,6 +56,23 @@
       'hist.rises': 'hausses', 'hist.drops': 'baisses', 'hist.brands': 'Marques les plus touchées', 'hist.brandsSub': 'changements de prix',
       'hist.changes': 'Changements de prix', 'hist.added': 'Ajoutées', 'hist.removed': 'Retirées', 'hist.catalog': 'Finitions ajoutées et retirées',
       'col.date': 'Date', 'col.old': 'Ancien prix', 'col.new': 'Nouveau prix', 'col.change': 'Variation', 'type.drops': 'Baisses', 'type.rises': 'Hausses',
+      // Car timeline
+      'nav.suivi': 'Suivi modèle', 'car.title': 'Suivi d’un modèle neuf', 'car.sub': (n, d) => `Prix, versions et fiche technique de ${n} modèles vendus ou retirés, relevés sur automobile.tn depuis le ${d}`,
+      'car.search': 'Chercher une voiture : Sandero, Audi Q3…', 'car.results': n => `${n} modèle${n === '1' ? '' : 's'}`, 'car.none': 'Aucun modèle ne correspond.', 'car.recent': 'Nouvelles versions récentes',
+      'car.on': 'Au catalogue', 'car.off': 'Retirée', 'car.tracked': d => `suivie depuis le ${d}`, 'car.leftOn': d => `absente depuis le relevé du ${d}`, 'car.trimsOn': (a, b) => `${a} sur ${b} finitions au catalogue`,
+      'car.kStatus': 'Statut', 'car.kPrice': 'Prix actuel', 'car.kFrom': 'Prix à partir de', 'car.kLast': 'Dernier prix connu', 'car.kChanges': 'Changements de prix', 'car.kVersions': 'Nouvelles versions',
+      'car.upTo': p => `jusqu’à ${p}`, 'car.same': d => `inchangé depuis le ${d}`, 'car.nTrims': n => `${n} finition${n > 1 ? 's' : ''}`, 'car.mix': (a, b) => [a && `${a} baisse${a > 1 ? 's' : ''}`, b && `${b} hausse${b > 1 ? 's' : ''}`].filter(Boolean).join(', '), 'car.noChange': 'aucun changement relevé', 'car.noVersion': 'aucune relevée',
+      'car.chart': 'Historique des prix', 'car.chartSub': 'Prix catalogue à chaque relevé ; la ligne s’interrompt quand aucun relevé n’a abouti',
+      'car.trims': 'Finitions', 'car.allTrims': 'Toutes les finitions', 'car.timeline': 'Chronologie', 'car.timelineSub': 'Les dates sont celles des relevés : le changement a pu avoir lieu entre deux relevés',
+      'car.since': d => `depuis le relevé du ${d}`, 'car.more': n => `et ${n} autres`,
+      'ev.start': 'Premier relevé', 'ev.added': 'Ajoutée', 'ev.removed': 'Retirée', 'ev.returned': 'De retour', 'ev.renamed': 'Renommée', 'ev.price': 'Prix', 'ev.spec': 'Fiche technique', 'ev.equip': 'Équipement',
+      'ev.fl': 'Facelift', 'ev.year': y => `Millésime ${y}`, 'ev.new': 'Nouvelle version',
+      'ev.startText': 'déjà au catalogue', 'ev.returnedText': 'de nouveau au catalogue', 'ev.addedText': p => `au prix de ${p}`, 'ev.removedText': p => `dernier prix ${p}`, 'ev.versionText': 'fiche remplacée par une nouvelle version sur automobile.tn',
+      'col.event': 'Événement', 'col.detail': 'Détail',
+      'sp.cv_fiscal': 'Puissance fiscale', 'sp.engine_cc': 'Cylindrée', 'sp.cv_din': 'Puissance', 'sp.torque_nm': 'Couple', 'sp.battery_kwh': 'Batterie', 'sp.range_km': 'Autonomie', 'sp.top_speed_kmh': 'Vitesse max', 'sp.acceleration_0_100': '0–100 km/h',
+      'sp.consumption_mixed': 'Consommation mixte', 'sp.co2_emissions': 'CO₂', 'sp.length_mm': 'Longueur', 'sp.width_mm': 'Largeur', 'sp.height_mm': 'Hauteur', 'sp.wheelbase_mm': 'Empattement', 'sp.trunk_liters': 'Coffre', 'sp.weight_kg': 'Poids',
+      'sp.body_type': 'Carrosserie', 'sp.seats': 'Places', 'sp.doors': 'Portes', 'sp.fuel_type': 'Énergie', 'sp.transmission': 'Boîte', 'sp.gearbox_speeds': 'Rapports', 'sp.drivetrain': 'Transmission', 'sp.warranty_years': 'Garantie',
+      'u.hp': 'ch', 'u.years': 'ans',
     },
     en: {
       brand: 'Car market', dashboards: 'Dashboards', sources: 'Sources', frozen: 'frozen',
@@ -97,6 +114,22 @@
       'hist.rises': 'rises', 'hist.drops': 'drops', 'hist.brands': 'Most affected brands', 'hist.brandsSub': 'price changes',
       'hist.changes': 'Price changes', 'hist.added': 'Added', 'hist.removed': 'Removed', 'hist.catalog': 'Trims added and removed',
       'col.date': 'Date', 'col.old': 'Old price', 'col.new': 'New price', 'col.change': 'Change', 'type.drops': 'Drops', 'type.rises': 'Rises',
+      'nav.suivi': 'Car timeline', 'car.title': 'New-car timeline', 'car.sub': (n, d) => `Prices, versions and specs of ${n} models sold or withdrawn, scraped from automobile.tn since ${d}`,
+      'car.search': 'Find a car: Sandero, Audi Q3…', 'car.results': n => `${n} model${n === '1' ? '' : 's'}`, 'car.none': 'No model matches.', 'car.recent': 'Recent new versions',
+      'car.on': 'On sale', 'car.off': 'Withdrawn', 'car.tracked': d => `tracked since ${d}`, 'car.leftOn': d => `missing since the ${d} scrape`, 'car.trimsOn': (a, b) => `${a} of ${b} trims on sale`,
+      'car.kStatus': 'Status', 'car.kPrice': 'Current price', 'car.kFrom': 'Price from', 'car.kLast': 'Last known price', 'car.kChanges': 'Price changes', 'car.kVersions': 'New versions',
+      'car.upTo': p => `up to ${p}`, 'car.same': d => `unchanged since ${d}`, 'car.nTrims': n => `${n} trim${n > 1 ? 's' : ''}`, 'car.mix': (a, b) => [a && `${a} drop${a > 1 ? 's' : ''}`, b && `${b} rise${b > 1 ? 's' : ''}`].filter(Boolean).join(', '), 'car.noChange': 'no change recorded', 'car.noVersion': 'none recorded',
+      'car.chart': 'Price history', 'car.chartSub': 'List price at each scrape; the line breaks where no scrape succeeded',
+      'car.trims': 'Trims', 'car.allTrims': 'All trims', 'car.timeline': 'Timeline', 'car.timelineSub': 'Dates are scrape dates: the change may have happened between two scrapes',
+      'car.since': d => `since the ${d} scrape`, 'car.more': n => `and ${n} more`,
+      'ev.start': 'First scrape', 'ev.added': 'Added', 'ev.removed': 'Withdrawn', 'ev.returned': 'Back on sale', 'ev.renamed': 'Renamed', 'ev.price': 'Price', 'ev.spec': 'Specs', 'ev.equip': 'Equipment',
+      'ev.fl': 'Facelift', 'ev.year': y => `Model year ${y}`, 'ev.new': 'New version',
+      'ev.startText': 'already on sale', 'ev.returnedText': 'listed again', 'ev.addedText': p => `at ${p}`, 'ev.removedText': p => `last price ${p}`, 'ev.versionText': 'listing replaced by a new version on automobile.tn',
+      'col.event': 'Event', 'col.detail': 'Detail',
+      'sp.cv_fiscal': 'Tax horsepower', 'sp.engine_cc': 'Displacement', 'sp.cv_din': 'Power', 'sp.torque_nm': 'Torque', 'sp.battery_kwh': 'Battery', 'sp.range_km': 'Range', 'sp.top_speed_kmh': 'Top speed', 'sp.acceleration_0_100': '0–100 km/h',
+      'sp.consumption_mixed': 'Combined consumption', 'sp.co2_emissions': 'CO₂', 'sp.length_mm': 'Length', 'sp.width_mm': 'Width', 'sp.height_mm': 'Height', 'sp.wheelbase_mm': 'Wheelbase', 'sp.trunk_liters': 'Boot', 'sp.weight_kg': 'Weight',
+      'sp.body_type': 'Body', 'sp.seats': 'Seats', 'sp.doors': 'Doors', 'sp.fuel_type': 'Fuel', 'sp.transmission': 'Gearbox', 'sp.gearbox_speeds': 'Gears', 'sp.drivetrain': 'Drivetrain', 'sp.warranty_years': 'Warranty',
+      'u.hp': 'hp', 'u.years': 'years',
     },
   };
   const VALUES = {
@@ -140,6 +173,7 @@
     car: '<path d="M3 9.5 4.3 6a1.5 1.5 0 0 1 1.4-1h4.6a1.5 1.5 0 0 1 1.4 1L13 9.5M2.5 9.5h11v2.5h-11zM4 12v1.5M12 12v1.5"/><circle cx="5" cy="10.8" r=".4"/><circle cx="11" cy="10.8" r=".4"/>',
     globe: '<circle cx="8" cy="8" r="5.5"/><path d="M2.5 8h11M8 2.5c1.6 1.6 2.4 3.4 2.4 5.5S9.6 11.9 8 13.5M8 2.5C6.4 4.1 5.6 5.9 5.6 8s.8 3.9 2.4 5.5"/>',
     clock: '<circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.2l2 1.3"/>',
+    route: '<circle cx="4" cy="3.8" r="1.5"/><circle cx="4" cy="12.2" r="1.5"/><path d="M4 5.3v5.4M8 3.8h5.5M8 12.2h5.5M8 8h3.5"/>',
     search: '<circle cx="7" cy="7" r="4.25"/><path d="m10.2 10.2 3.3 3.3"/>',
     download: '<path d="M8 2.5v8M4.8 7.6 8 10.8l3.2-3.2M3 13.5h10"/>',
     ext: '<path d="M9.5 2.5h4v4M13.5 2.5 7.5 8.5M11.5 9.5v3a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3"/>',
@@ -181,6 +215,7 @@
     { id: 'occasion', icon: 'car', count: () => state.data?.used?.count },
     { id: 'europe', icon: 'globe', count: () => state.data?.eu?.count },
     { id: 'historique', icon: 'clock', count: () => state.data?.catalog?.entries?.length },
+    { id: 'suivi', icon: 'route', count: () => state.data?.timeline?.models },
   ];
   const route = () => {
     const id = (location.hash.match(/^#\/([a-z]+)/) || [])[1];
@@ -230,6 +265,9 @@
           <main class="main" id="main" tabindex="-1"></main>
         </div>
       </div>`;
+    // The mobile tab bar scrolls sideways: bring the current tab into view
+    const tabs = document.querySelector('.topbar nav'), tab = tabs.querySelector('[aria-current]');
+    if (tab) tabs.scrollLeft = tab.offsetLeft + tab.offsetWidth - tabs.clientWidth + 16;
     document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => {
       state.lang = b.dataset.lang;
       store.set('lang', state.lang);
@@ -349,18 +387,18 @@
     return Object.keys(n).filter(k => n[k] >= min && k.length <= 24).sort((a, b) => a.localeCompare(b, locale())).map(v => [v, v]);
   };
 
-  // Load a column-packed file into a table card body
-  async function lazyTable(host, path, build) {
+  // Load a data file into a card body, with a skeleton and a retry on error
+  async function lazy(host, path, build) {
     host.innerHTML = skeleton(320);
     try {
-      const rows = unpack(await getJSON(path));
-      return build(rows);
+      return build(await getJSON(path));
     } catch (e) {
       host.innerHTML = `<div class="error" style="margin-top:10px"><span>${t('loadError')} <span class="mu">(${esc(e.message)})</span></span><button class="btn" type="button">${t('retry')}</button></div>`;
-      host.querySelector('button').addEventListener('click', () => lazyTable(host, path, build));
+      host.querySelector('button').addEventListener('click', () => lazy(host, path, build));
       return null;
     }
   }
+  const lazyTable = (host, path, build) => lazy(host, path, packed => build(unpack(packed)));
 
   // ---------------------------------------------------------------------------
   // Pages
@@ -387,7 +425,7 @@
       ${card('t-trims', t('new.all'), '', '<div id="tb-trims"></div>', t('new.allSub'))}`;
     Charts.line(main.querySelector('#c-new'), {
       series: [{ label: t('priceMedian'), color: '#4f46e5', points: S.map(p => [D(p.date), p.median]) }],
-      format: (v, ax) => (ax ? axis(v) : dt(v)), dateFormat: fdate, height: 280, label: t('new.chart'), gapDays: 10,
+      format: (v, ax) => (ax ? axis(v) : dt(v)), dateFormat: fdate, height: 280, label: t('new.chart'), gapDays: GAP_DAYS,
     });
     const maxP = Math.max(...N.brandRange.map(b => b.max));
     const cap = Math.min(maxP, 500000);
@@ -649,8 +687,224 @@
     }));
   }
 
-  const PAGES = { neuf: pageNew, occasion: pageUsed, europe: pageEU, historique: pageHistory };
-  const TITLES = { neuf: 'new.title', occasion: 'used.title', europe: 'eu.title', historique: 'hist.title' };
+  // ---------------------------------------------------------------------------
+  // Car timeline: replays the per-trim change log written by car_timeline.py
+  // ---------------------------------------------------------------------------
+  const SPEC_UNITS = {
+    cv_fiscal: 'CV', engine_cc: 'cm³', cv_din: 'u.hp', torque_nm: 'Nm', battery_kwh: 'kWh', range_km: 'km', top_speed_kmh: 'km/h', acceleration_0_100: 's',
+    consumption_mixed: 'L/100 km', co2_emissions: 'g/km', length_mm: 'mm', width_mm: 'mm', height_mm: 'mm', wheelbase_mm: 'mm', trunk_liters: 'L', weight_kg: 'kg',
+    body_type: '', seats: '', doors: '', fuel_type: '', transmission: '', gearbox_speeds: '', drivetrain: '', warranty_years: 'u.years',
+  };
+  const EVENT_ORDER = ['version', 'start', 'added', 'returned', 'renamed', 'price', 'spec', 'equip', 'removed'];
+  const SERIES_COLORS = ['#4f46e5', '#0ea5e9', '#1e293b', '#94a3b8'];
+  // Scrapes further apart than this leave a period nobody observed
+  const GAP_DAYS = 30;
+  const decimal = v => (typeof v === 'number' ? new Intl.NumberFormat(locale(), { maximumFractionDigits: 1 }).format(v) : tv(v));
+
+  function replayTrim(uid, car, scrapes) {
+    const s = {}, events = [], points = [];
+    let listed = false, e = 0;
+    scrapes.forEach((date, i) => {
+      if (car.log[e]?.[0] === i) {
+        const d = car.log[e][1], first = e === 0;
+        e += 1;
+        if (!d) {
+          listed = false;
+          events.push({ i, type: 'removed', price: s.price });
+        } else {
+          if (first) events.push(i ? { i, type: 'added', price: d.price } : { i, type: 'start' });
+          else if (!listed) events.push({ i, type: 'returned' });
+          if (d.v) events.push({ i, type: 'version', v: d.v });
+          if (!first) {
+            if (d.name) events.push({ i, type: 'renamed', from: s.name, to: d.name });
+            if (d.price) events.push({ i, type: 'price', from: s.price, to: d.price });
+            // A spec that appears or disappears is a gap in the source, not a change on the car
+            const specs = Object.keys(SPEC_UNITS).filter(k => d[k] != null && s[k] != null).map(k => [k, s[k], d[k]]);
+            if (specs.length) events.push({ i, type: 'spec', specs });
+            if (d['eq+'] || d['eq-']) events.push({ i, type: 'equip', plus: d['eq+'] || [], minus: d['eq-'] || [] });
+          }
+          Object.assign(s, d, d.fix);
+          listed = true;
+        }
+      }
+      if (listed) points.push([D(date), s.price]);
+    });
+    return { uid, trim: car.trim || s.name, name: s.name, url: s.url, price: s.price, thumb: car.thumb, listed, events, points };
+  }
+
+  function buildModels(T) {
+    const models = new Map();
+    Object.entries(T.cars).forEach(([uid, car]) => {
+      const label = `${car.brand} ${car.model}`;
+      const key = fold(label).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      if (!models.has(key)) models.set(key, { key, label, trims: [] });
+      models.get(key).trims.push(replayTrim(uid, car, T.scrapes));
+    });
+    models.forEach(m => {
+      // On sale first, cheapest first
+      m.trims.sort((a, b) => b.listed - a.listed || a.price - b.price);
+      m.listed = m.trims.some(x => x.listed);
+      m.from = Math.min(...m.trims.filter(x => x.listed === m.listed).map(x => x.price));
+      m.versions = m.trims.flatMap(x => x.events.filter(e => e.type === 'version'));
+      m.text = fold([m.label, ...m.trims.flatMap(x => [x.name, ...x.events.filter(e => e.from && e.type === 'renamed').map(e => e.from)])].join(' '));
+    });
+    return new Map([...models].sort((a, b) => a[1].label.localeCompare(b[1].label, 'fr')));
+  }
+
+  const versionLabel = v => (v === 'fl' ? t('ev.fl') : v === 'new' ? t('ev.new') : t('ev.year', v));
+  const specText = ([k, a, b]) => {
+    const u = SPEC_UNITS[k], unit = u.startsWith('u.') ? t(u) : u;
+    return `${t('sp.' + k)} <span class="mu">${esc(decimal(a))} →</span> <b>${esc(decimal(b))}${unit ? ` ${unit}` : ''}</b>`;
+  };
+  function eventView(e, labels) {
+    const list = (ids, sign) => ids.slice(0, 8).map(id => `<li>${sign} ${esc(labels[id])}</li>`).join('') + (ids.length > 8 ? `<li class="mu">${t('car.more', num(ids.length - 8))}</li>` : '');
+    switch (e.type) {
+      case 'version': return { tag: versionLabel(e.v), cls: 'solid', body: t('ev.versionText') };
+      case 'price': { const p = pct(e.from, e.to); return { tag: fpct(p), cls: dir(p), body: `${t('ev.price')} <span class="mu">${num(e.from)} →</span> <b>${dt(e.to)}</b>` }; }
+      case 'spec': return { tag: t('ev.spec'), body: `<ul>${e.specs.map(s => `<li>${specText(s)}</li>`).join('')}</ul>` };
+      case 'equip': return { tag: t('ev.equip'), body: `<ul>${list(e.plus, '+')}${list(e.minus, '−')}</ul>` };
+      case 'renamed': return { tag: t('ev.renamed'), body: `<span class="mu">${esc(e.from)} →</span> <b>${esc(e.to)}</b>` };
+      case 'returned': return { tag: t('ev.returned'), body: t('ev.returnedText') };
+      case 'start': return { tag: t('ev.start'), body: t('ev.startText') };
+      case 'removed': return { tag: t('ev.removed'), body: t('ev.removedText', dt(e.price)) };
+      default: return { tag: t('ev.' + e.type), body: t('ev.addedText', dt(e.price)) };
+    }
+  }
+
+  // Events of the chosen trims, newest scrape first; trims with the same change share one line
+  function timelineGroups(trims) {
+    const byScrape = new Map();
+    trims.forEach(x => x.events.forEach(({ i, ...e }) => {
+      if (!byScrape.has(i)) byScrape.set(i, new Map());
+      const lines = byScrape.get(i), k = JSON.stringify(e);
+      if (!lines.has(k)) lines.set(k, { ...e, trims: [] });
+      lines.get(k).trims.push(x.trim);
+    }));
+    return [...byScrape].sort((a, b) => b[0] - a[0]).map(([i, lines]) => ({
+      i, lines: [...lines.values()].sort((a, b) => EVENT_ORDER.indexOf(a.type) - EVENT_ORDER.indexOf(b.type)),
+    }));
+  }
+
+  function carPicker(host, models, current) {
+    host.innerHTML = html`<label class="field">${icon('search')}<span class="visually-hidden">${t('car.search')}</span>
+        <input class="input" type="text" role="combobox" aria-expanded="false" aria-controls="car-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="${t('car.search')}"></label>
+      <div class="combo-pop" hidden><div class="combo-count" aria-live="polite"></div><ul role="listbox" id="car-list" aria-label="${t('car.search')}"></ul></div>`;
+    const input = host.querySelector('input'), pop = host.querySelector('.combo-pop'), list = host.querySelector('ul'), count = host.querySelector('.combo-count');
+    let found = [], active = -1;
+    const mark = i => {
+      active = i;
+      list.querySelectorAll('[role=option]').forEach((o, n) => o.setAttribute('aria-selected', n === i));
+      const o = list.children[i];
+      if (o) { input.setAttribute('aria-activedescendant', o.id); o.scrollIntoView({ block: 'nearest' }); } else input.removeAttribute('aria-activedescendant');
+    };
+    const toggle = open => { pop.hidden = !open; input.setAttribute('aria-expanded', open); };
+    const draw = () => {
+      const words = fold(input.value.trim()).split(/\s+/).filter(Boolean);
+      found = [...models.values()].filter(m => words.every(w => m.text.includes(w)));
+      count.textContent = found.length ? t('car.results', num(found.length)) : t('car.none');
+      list.innerHTML = found.map((m, n) => `<li role="option" id="car-${n}" data-n="${n}" aria-selected="false">${thumb(m.trims[0].thumb)}<span class="combo-text"><b>${esc(m.label)}</b><span class="mu">${t('car.nTrims', m.trims.length)} · ${dt(m.from)}</span></span>${m.listed ? '' : `<span class="tag">${t('car.off')}</span>`}</li>`).join('');
+      toggle(true);
+      mark(words.length && found.length ? 0 : -1);
+    };
+    const pick = m => {
+      toggle(false);
+      input.value = '';
+      input.blur();
+      if (m && m.key !== current) location.hash = `#/suivi/${m.key}`;
+    };
+    input.addEventListener('focus', draw);
+    input.addEventListener('input', draw);
+    input.addEventListener('blur', () => toggle(false));
+    input.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (pop.hidden) draw();
+        mark(Math.max(0, Math.min(found.length - 1, active + (e.key === 'ArrowDown' ? 1 : -1))));
+      } else if (e.key === 'Enter' && found[active]) pick(found[active]);
+      else if (e.key === 'Escape') toggle(false);
+    });
+    // Keep the focus in the field so the list stays open while it is clicked or scrolled
+    pop.addEventListener('mousedown', e => e.preventDefault());
+    list.addEventListener('click', e => { const o = e.target.closest('[data-n]'); if (o) pick(found[+o.dataset.n]); });
+  }
+
+  function pageCar(main) {
+    const src = state.data.sources.new;
+    main.innerHTML = html`${header(t('car.title'), '&nbsp;', { period: false })}${staleNotice(src)}<div id="car"></div>`;
+    lazy(main.querySelector('#car'), 'data/car_timeline.json', T => {
+      const models = T.models ??= buildModels(T);
+      const wanted = location.hash.split('/')[2] || store.get('car');
+      const busiest = () => [...models.values()].reduce((a, m) => (m.versions.length && m.trims.flatMap(x => x.events).length > (a ? a.trims.flatMap(x => x.events).length : 0) ? m : a), null);
+      const M = models.get(wanted) || busiest() || models.values().next().value;
+      store.set('car', M.key);
+      if (!M.trims.some(x => x.uid === state.trim)) state.trim = null;
+      main.querySelector('.head p').textContent = `${t('car.sub', num(models.size), fdate(T.scrapes[0]))} · ${t('scrapedOn', fdate(src.scraped_at))}`;
+
+      const recent = [...models.values()].filter(m => m.versions.length && m !== M)
+        .map(m => ({ m, last: m.versions.reduce((a, v) => (v.i > a.i ? v : a)) })).sort((a, b) => b.last.i - a.last.i).slice(0, 5);
+      const host = main.querySelector('#car');
+      host.className = 'stack';
+      host.innerHTML = html`<div class="picker"><div class="combo"></div>
+          <div class="picks"><span class="mu">${t('car.recent')}</span>${recent.map(({ m, last }) => `<a href="#/suivi/${m.key}">${esc(m.label)} <span class="mu">${versionLabel(last.v)}</span></a>`).join('')}</div></div>
+        <div id="car-view" class="stack"></div>`;
+      carPicker(host.querySelector('.combo'), models, M.key);
+      const view = host.querySelector('#car-view');
+      const draw = () => drawCar(view, M, T, uid => { state.trim = uid; draw(); view.querySelector('.trim[aria-pressed=true]').focus({ preventScroll: true }); });
+      draw();
+    });
+  }
+
+  function drawCar(view, M, T, select) {
+    const one = M.trims.find(x => x.uid === state.trim) || (M.trims.length === 1 ? M.trims[0] : null);
+    const trims = one ? [one] : M.trims;
+    const events = trims.flatMap(x => x.events);
+    const listed = trims.filter(x => x.listed), ref = listed.length ? listed : trims;
+    const lo = Math.min(...ref.map(x => x.price)), hi = Math.max(...ref.map(x => x.price));
+    const prices = events.filter(e => e.type === 'price'), drops = prices.filter(e => e.to < e.from).length;
+    const versions = events.filter(e => e.type === 'version'), lastV = versions.reduce((a, v) => (!a || v.i > a.i ? v : a), null);
+    const start = T.scrapes[Math.min(...events.map(e => e.i))];
+    const left = listed.length ? null : T.scrapes[Math.max(...events.filter(e => e.type === 'removed').map(e => e.i))];
+    const move = one && pct(one.points[0][1], one.price);
+    const priceSub = !one ? (hi > lo ? t('car.upTo', dt(hi)) : t('car.tracked', fdate(start))) : prices.length ? `${fpct(move)} ${t('since', fdate(start))}` : t('car.same', fdate(start));
+
+    view.innerHTML = html`
+      <h2 class="car-name">${esc(M.label)}${one && M.trims.length > 1 ? ` <span class="mu">${esc(one.trim)}</span>` : ''}${(one || M.trims[0]).url && listed.length ? ext((one || M.trims[0]).url, 'automobile.tn') : ''}</h2>
+      <div class="kpis">
+        ${kpi(t('car.kStatus'), listed.length ? t('car.on') : t('car.off'), '', left ? t('car.leftOn', fdate(left)) : one ? t('car.tracked', fdate(start)) : t('car.trimsOn', num(listed.length), num(trims.length)))}
+        ${kpi(listed.length ? (one ? t('car.kPrice') : t('car.kFrom')) : t('car.kLast'), num(lo), 'DT', priceSub, one ? dir(move) : '')}
+        ${kpi(t('car.kChanges'), num(prices.length), '', prices.length ? t('car.mix', drops, prices.length - drops) : t('car.noChange'))}
+        ${kpi(t('car.kVersions'), num(new Set(versions.map(v => v.i)).size), '', lastV ? `${versionLabel(lastV.v)} · ${fdate(T.scrapes[lastV.i])}` : t('car.noVersion'))}
+      </div>
+      <div class="row">
+        ${card('', t('car.chart'), '<span class="hint">DT</span>', '<div id="c-car"></div>', t('car.chartSub'))}
+        ${card('', t('car.trims'), `<span class="hint">${num(M.trims.length)}</span>`, `<div class="trims">${M.trims.length > 1 ? `<button type="button" class="trim" data-uid="" aria-pressed="${!one}"><span>${t('car.allTrims')}</span></button>` : ''}${M.trims.map((x, n) => `<button type="button" class="trim" data-uid="${esc(x.uid)}" aria-pressed="${x === one}"><i class="${n >= SERIES_COLORS.length ? 'dash' : ''}" style="--c:${SERIES_COLORS[n % SERIES_COLORS.length]}"></i><span>${esc(x.trim)}</span>${x.listed ? '' : `<span class="tag">${t('car.off')}</span>`}<b>${num(x.price)}</b></button>`).join('')}</div>`)}
+      </div>
+      ${card('', t('car.timeline'), '', `<ol class="timeline">${timelineGroups(trims).map(({ i, lines }) => {
+        const wide = i && (D(T.scrapes[i]) - D(T.scrapes[i - 1])) / 864e5 > GAP_DAYS;
+        return `<li><div class="tl-date"><b>${fdate(T.scrapes[i])}</b>${wide ? `<span class="mu">${t('car.since', fdate(T.scrapes[i - 1]))}</span>` : ''}</div><div class="tl-lines">${lines.map(e => {
+          const v = eventView(e, T.equipment);
+          return `<div class="tl-line"><span class="tag ${v.cls || ''}">${v.tag}</span><div>${one ? '' : `<div class="tl-trims">${e.trims.length === M.trims.length && e.trims.length > 1 ? t('car.allTrims') : esc(e.trims.join(', '))}</div>`}${v.body}</div></div>`;
+        }).join('')}</div></li>`;
+      }).join('')}</ol>`, t('car.timelineSub'))}`;
+
+    const marks = new Map(versions.map(v => [v.i, versionLabel(v.v)]));
+    if (left) marks.set(T.scrapes.lastIndexOf(left), t('car.off'));
+    Charts.line(view.querySelector('#c-car'), {
+      series: trims.map(x => { const n = M.trims.indexOf(x); return { label: esc(x.trim), color: SERIES_COLORS[n % SERIES_COLORS.length], dash: n >= SERIES_COLORS.length, points: x.points }; }),
+      format: (v, ax) => (ax ? axis(v) : dt(v)), dateFormat: fdate, height: 280, step: true, gapDays: GAP_DAYS, label: t('car.chart'),
+      domain: [D(T.scrapes[0]), D(T.scrapes[T.scrapes.length - 1])], markers: [...marks].map(([i, label]) => ({ date: D(T.scrapes[i]), label })),
+    });
+    view.querySelectorAll('.trim').forEach(b => b.addEventListener('click', () => select(b.dataset.uid || null)));
+    state.exportFn = () => {
+      const plain = s => s.replace(/<\/li><li[^>]*>/g, ' ; ').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+      const cell = v => `"${String(v).replace(/"/g, '""')}"`;
+      const rows = timelineGroups(trims).flatMap(({ i, lines }) => lines.map(e => { const v = eventView(e, T.equipment); return [T.scrapes[i], e.trims.join(', '), v.tag, plain(v.body)]; }));
+      download(`${M.key}.csv`, [[t('col.date'), t('col.trim'), t('col.event'), t('col.detail')], ...rows].map(r => r.map(cell).join(',')).join('\n'));
+    };
+  }
+
+  const PAGES = { neuf: pageNew, occasion: pageUsed, europe: pageEU, historique: pageHistory, suivi: pageCar };
+  const TITLES = { neuf: 'new.title', occasion: 'used.title', europe: 'eu.title', historique: 'hist.title', suivi: 'car.title' };
 
   // ---------------------------------------------------------------------------
   // Render + boot

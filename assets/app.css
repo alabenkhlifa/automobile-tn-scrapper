@@ -221,6 +221,56 @@ tbody tr:last-child td { border-bottom: 0; }
 .tabs button { border: 0; background: none; padding: 5px 10px; border-radius: 5px; font-size: 12px; font-weight: 500; color: var(--mu); cursor: pointer; }
 .tabs button[aria-selected='true'] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08); }
 
+/* ---------- Car timeline ---------- */
+.stack { display: flex; flex-direction: column; gap: 16px; }
+.mu { color: var(--mu); }
+.picker { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.combo { position: relative; flex: 0 1 380px; }
+.combo .field { display: flex; }
+.combo .input { width: 100%; }
+.combo-pop {
+  position: absolute; z-index: 8; top: calc(100% + 6px); left: 0; right: 0; background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.06); overflow: hidden;
+}
+.combo-count { padding: 8px 12px 6px; font-size: 12px; color: var(--mu); }
+.combo ul { list-style: none; padding: 0 6px 6px; max-height: 340px; overflow-y: auto; }
+.combo li { display: flex; align-items: center; gap: 10px; padding: 6px; border-radius: var(--radius-sm); cursor: pointer; }
+.combo li:hover { background: var(--bg-subtle); }
+.combo li[aria-selected='true'] { background: var(--ac-soft); }
+.combo-text { min-width: 0; margin-right: auto; display: grid; }
+.combo-text b { font-weight: 500; }
+.combo-text .mu { font-size: 12px; }
+.picks { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 12px; }
+.picks a { font-weight: 500; }
+.picks a .mu { font-weight: 400; }
+.car-name { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; }
+.car-name .mu { font-weight: 500; }
+.trims { display: grid; gap: 2px; margin: 6px -8px 0; max-height: 300px; overflow-y: auto; }
+.trim {
+  display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 6px 8px; border: 0; border-radius: var(--radius-sm); background: none;
+  color: var(--ink-2); text-align: left; cursor: pointer; transition: background-color 120ms ease;
+}
+.trim:hover { background: var(--bg-subtle); }
+.trim[aria-pressed='true'] { background: var(--ac-soft); color: var(--ac); }
+.trim i { width: 12px; flex: none; border-top: 2px solid var(--c); }
+.trim i.dash { border-top-style: dashed; }
+.trim span:not(.tag) { margin-right: auto; min-width: 0; }
+.trim b { font-weight: 500; white-space: nowrap; }
+.tag.solid { background: var(--ac-soft); color: var(--ac); }
+.timeline { list-style: none; padding: 0; margin-top: 12px; }
+.timeline > li { display: grid; grid-template-columns: 150px minmax(0, 1fr); }
+.tl-date { padding: 0 16px 20px 0; }
+.tl-date b { display: block; font-weight: 600; }
+.tl-date .mu { display: block; font-size: 12px; }
+.tl-lines { position: relative; display: grid; gap: 12px; padding: 0 0 24px 22px; border-left: 1px solid var(--line); }
+.tl-lines::before { content: ''; position: absolute; left: -5px; top: 5px; width: 9px; height: 9px; border-radius: 50%; background: var(--ac); border: 2px solid #fff; }
+.timeline > li:last-child .tl-lines { padding-bottom: 4px; }
+.tl-line { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 10px; align-items: start; }
+.tl-line .tag { justify-self: start; }
+.tl-line b { font-weight: 600; }
+.tl-line ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 18px; }
+.tl-trims { font-weight: 500; }
+
 /* ---------- States ---------- */
 .skeleton { background: linear-gradient(90deg, var(--line-2) 0%, #f8fafc 50%, var(--line-2) 100%); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; border-radius: 6px; }
 @keyframes shimmer { to { background-position: -200% 0; } }
@@ -258,6 +308,10 @@ tbody tr:last-child td { border-bottom: 0; }
   .tools .field { flex: 1 1 100%; }
   .tools .count { margin-left: 0; width: 100%; }
   .hide-sm { display: none; }
+  .combo { flex: 1 1 100%; }
+  .timeline > li { grid-template-columns: minmax(0, 1fr); }
+  .tl-date { padding: 0 0 8px; }
+  .tl-date b, .tl-date .mu { display: inline; margin-right: 6px; }
 }
 @media (max-width: 520px) {
   .kpis { gap: 10px; }
@@ -266,4 +320,6 @@ tbody tr:last-child td { border-bottom: 0; }
   .kpi-value { font-size: 20px; }
   .head .btn.primary span { display: none; }
   .bar { grid-template-columns: minmax(72px, 96px) minmax(0, 1fr) 52px 36px; gap: 8px; }
+  .tl-lines { padding-left: 14px; }
+  .tl-line { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 }

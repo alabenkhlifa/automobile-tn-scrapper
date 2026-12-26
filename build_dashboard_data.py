@@ -8,10 +8,11 @@ Reads the scraper outputs and writes small files under data/:
 - used_listings.json  cleaned 9annas listings, column-packed for the browser
 - eu_listings.json    AutoScout24 listings, column-packed
 - new_trims.json      automobile.tn new-car trims, column-packed
+- car_timeline.json   change log of every new-car trim ever listed (see car_timeline.py)
 
 Usage:
     python build_dashboard_data.py                  # daily run (CI)
-    python build_dashboard_data.py --seed-from-git  # rebuild history from git log
+    python build_dashboard_data.py --seed-from-git  # rebuild history and timeline from git log
 """
 
 import argparse
@@ -23,12 +24,15 @@ import subprocess
 from collections import Counter
 from datetime import datetime, timezone
 
+import car_timeline
+
 NEW_FILE = "automobile_tn_new_cars.json"
 USED_FILE = "9annas_tn_used_cars.json"
 EU_FILE = "autoscout24_all.json"
 CATALOG_HISTORY_FILE = "new_cars_history.json"
 OUT_DIR = "data"
 HISTORY_FILE = os.path.join(OUT_DIR, "history.json")
+TIMELINE_FILE = os.path.join(OUT_DIR, "car_timeline.json")
 
 # 9annas is user-generated: keep only plausible asking prices and years
 USED_PRICE_MIN, USED_PRICE_MAX = 3_000, 400_000
@@ -366,7 +370,7 @@ def build_catalog_history(history):
 
 def main():
     parser = argparse.ArgumentParser(description="Build dashboard data files")
-    parser.add_argument("--seed-from-git", action="store_true", help="Rebuild history.json from git log")
+    parser.add_argument("--seed-from-git", action="store_true", help="Rebuild history.json and car_timeline.json from git log")
     args = parser.parse_args()
 
     os.makedirs(OUT_DIR, exist_ok=True)
@@ -381,6 +385,10 @@ def main():
     history["eu"] = drop_partial_scrapes(history["eu"])
     save_json(history, HISTORY_FILE)
 
+    timeline = car_timeline.seed_from_git(NEW_FILE, brand_name) if args.seed_from_git else load_json(TIMELINE_FILE)
+    timeline = car_timeline.update(timeline, new, brand_name)
+    save_json(timeline, TIMELINE_FILE)
+
     eu_cars = eu.get("cars") or []
     dashboard = {
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -393,6 +401,7 @@ def main():
         "used": build_used(used, eu_cars),
         "eu": build_eu(eu),
         "catalog": build_catalog_history(load_json(CATALOG_HISTORY_FILE)),
+        "timeline": {"models": car_timeline.count_models(timeline)},
     }
     save_json(dashboard, os.path.join(OUT_DIR, "dashboard.json"))
 

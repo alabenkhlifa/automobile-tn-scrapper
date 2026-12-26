@@ -52,15 +52,16 @@
     tip.style.top = Math.max(0, y - tip.offsetHeight / 2) + 'px';
   }
 
-  // series: [{label, color, points: [[Date, value], ...]}]
+  // series: [{label, color, dash, points: [[Date, value], ...]}]
+  // step: hold each value until the next point; domain: [from, to] dates of the x axis
   function line(host, opts) {
-    const { series, height = 260, format, dateFormat, area = series.length === 1, markers = [], gapDays = 3 } = opts;
+    const { series, height = 260, format, dateFormat, area = series.length === 1, markers = [], gapDays = 3, step = false, domain } = opts;
     mount(host, (w, tip) => {
       const visible = series.filter(s => !s.hidden && s.points.length);
       const all = visible.flatMap(s => s.points);
       if (!all.length) return;
       const xs = all.map(p => +p[0]), ys = all.map(p => p[1]);
-      const x0 = Math.min(...xs), x1 = Math.max(...xs);
+      const x0 = Math.min(...xs, ...(domain || []).map(Number)), x1 = Math.max(...xs, ...(domain || []).map(Number));
       const pad = (Math.max(...ys) - Math.min(...ys)) * 0.08 || Math.abs(ys[0]) * 0.05 || 1;
       const yt = ticks(opts.zero ? 0 : Math.min(...ys) - pad, Math.max(...ys) + pad);
       const ymin = yt[0], ymax = yt[yt.length - 1];
@@ -88,24 +89,38 @@
         if (+m.date < x0 || +m.date > x1) return;
         const x = sx(+m.date);
         el('line', { x1: x, x2: x, y1: T, y2: height - B, stroke: m.color || C.mu, 'stroke-dasharray': '3 3' }, svg);
-        const t = el('text', { x: x + 6, y: T + 10, fill: m.color || C.mu }, svg);
+        const flip = x + 12 + String(m.label).length * 6.5 > w - R;
+        const t = el('text', { x: flip ? x - 6 : x + 6, y: T + 10, 'text-anchor': flip ? 'end' : 'start', fill: m.color || C.mu }, svg);
         t.textContent = m.label;
         t.style.fill = m.color || C.mu;
       });
 
       visible.forEach(s => {
         // Days with no data break the line instead of being bridged
-        const d = s.points.map((p, i) => `${i && +p[0] - +s.points[i - 1][0] <= gapDays * 864e5 ? 'L' : 'M'}${sx(+p[0]).toFixed(1)},${sy(p[1]).toFixed(1)}`).join('');
+        const joined = i => i > 0 && i < s.points.length && +s.points[i][0] - +s.points[i - 1][0] <= gapDays * 864e5;
+        const d = s.points.map((p, i) => {
+          const x = sx(+p[0]).toFixed(1), y = sy(p[1]).toFixed(1);
+          if (!joined(i)) return `M${x},${y}`;
+          return step ? `H${x}V${y}` : `L${x},${y}`;
+        }).join('');
+        // A point with no neighbour draws no line: show it as a dot
+        s.points.forEach((p, i) => {
+          if (!joined(i) && !joined(i + 1)) el('circle', { cx: sx(+p[0]), cy: sy(p[1]), r: 3, fill: s.color }, svg);
+        });
         if (area) {
           const gid = 'g' + Math.random().toString(36).slice(2);
           const defs = el('defs', {}, svg);
           const lg = el('linearGradient', { id: gid, x1: 0, x2: 0, y1: 0, y2: 1 }, defs);
           el('stop', { offset: 0, 'stop-color': s.color, 'stop-opacity': 0.16 }, lg);
           el('stop', { offset: 1, 'stop-color': s.color, 'stop-opacity': 0 }, lg);
-          const last = s.points[s.points.length - 1], first = s.points[0];
-          el('path', { d: `${d}L${sx(+last[0])},${sy(ymin)}L${sx(+first[0])},${sy(ymin)}Z`, fill: `url(#${gid})` }, svg);
+          // One filled shape per unbroken run, so gaps stay empty
+          const starts = s.points.map((p, i) => i).filter(i => !joined(i));
+          d.split('M').slice(1).forEach((run, k) => {
+            const first = s.points[starts[k]], last = s.points[(starts[k + 1] ?? s.points.length) - 1];
+            el('path', { d: `M${run}L${sx(+last[0])},${sy(ymin)}L${sx(+first[0])},${sy(ymin)}Z`, fill: `url(#${gid})` }, svg);
+          });
         }
-        el('path', { d, fill: 'none', stroke: s.color, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
+        el('path', { d, fill: 'none', stroke: s.color, 'stroke-width': 2, 'stroke-dasharray': s.dash ? '5 4' : 'none', 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
       });
 
       // Hover layer
