@@ -68,6 +68,9 @@
       'ev.start': 'Premier relevé', 'ev.added': 'Ajoutée', 'ev.removed': 'Retirée', 'ev.returned': 'De retour', 'ev.renamed': 'Renommée', 'ev.price': 'Prix', 'ev.spec': 'Fiche technique', 'ev.equip': 'Équipement',
       'ev.fl': 'Facelift', 'ev.year': y => `Millésime ${y}`, 'ev.new': 'Nouvelle version',
       'ev.startText': 'déjà au catalogue', 'ev.returnedText': 'de nouveau au catalogue', 'ev.addedText': p => `au prix de ${p}`, 'ev.removedText': p => `dernier prix ${p}`, 'ev.versionText': 'fiche remplacée par une nouvelle version sur automobile.tn',
+      'car.used': 'En occasion', 'car.usedSub': d => `Moyennes des annonces 9annas.tn du même modèle · relevé du ${d}`, 'car.usedNone': 'Pas assez d’annonces de ce modèle sur 9annas.tn pour calculer une moyenne.',
+      'car.usedPrice': 'Prix moyen demandé', 'car.usedKm': 'Kilométrage moyen', 'car.usedN': (n, y) => `${n} annonces, années ${y} et plus`, 'car.usedFew': 'peu d’annonces : simple ordre de grandeur',
+      'car.usedShared': m => `Les annonces ne distinguent pas toujours ce modèle de : ${m}.`, 'col.avgPrice': 'Prix moyen', 'col.avgKm': 'Km moyen',
       'col.event': 'Événement', 'col.detail': 'Détail',
       'sp.cv_fiscal': 'Puissance fiscale', 'sp.engine_cc': 'Cylindrée', 'sp.cv_din': 'Puissance', 'sp.torque_nm': 'Couple', 'sp.battery_kwh': 'Batterie', 'sp.range_km': 'Autonomie', 'sp.top_speed_kmh': 'Vitesse max', 'sp.acceleration_0_100': '0–100 km/h',
       'sp.consumption_mixed': 'Consommation mixte', 'sp.co2_emissions': 'CO₂', 'sp.length_mm': 'Longueur', 'sp.width_mm': 'Largeur', 'sp.height_mm': 'Hauteur', 'sp.wheelbase_mm': 'Empattement', 'sp.trunk_liters': 'Coffre', 'sp.weight_kg': 'Poids',
@@ -125,6 +128,9 @@
       'ev.start': 'First scrape', 'ev.added': 'Added', 'ev.removed': 'Withdrawn', 'ev.returned': 'Back on sale', 'ev.renamed': 'Renamed', 'ev.price': 'Price', 'ev.spec': 'Specs', 'ev.equip': 'Equipment',
       'ev.fl': 'Facelift', 'ev.year': y => `Model year ${y}`, 'ev.new': 'New version',
       'ev.startText': 'already on sale', 'ev.returnedText': 'listed again', 'ev.addedText': p => `at ${p}`, 'ev.removedText': p => `last price ${p}`, 'ev.versionText': 'listing replaced by a new version on automobile.tn',
+      'car.used': 'On the used market', 'car.usedSub': d => `Averages of 9annas.tn listings for the same model · scraped ${d}`, 'car.usedNone': 'Not enough 9annas.tn listings of this model to work out an average.',
+      'car.usedPrice': 'Average asking price', 'car.usedKm': 'Average mileage', 'car.usedN': (n, y) => `${n} listings, model years ${y} and later`, 'car.usedFew': 'few listings: rough estimate only',
+      'car.usedShared': m => `Listings do not always tell this model apart from: ${m}.`, 'col.avgPrice': 'Average price', 'col.avgKm': 'Average km',
       'col.event': 'Event', 'col.detail': 'Detail',
       'sp.cv_fiscal': 'Tax horsepower', 'sp.engine_cc': 'Displacement', 'sp.cv_din': 'Power', 'sp.torque_nm': 'Torque', 'sp.battery_kwh': 'Battery', 'sp.range_km': 'Range', 'sp.top_speed_kmh': 'Top speed', 'sp.acceleration_0_100': '0–100 km/h',
       'sp.consumption_mixed': 'Combined consumption', 'sp.co2_emissions': 'CO₂', 'sp.length_mm': 'Length', 'sp.width_mm': 'Width', 'sp.height_mm': 'Height', 'sp.wheelbase_mm': 'Wheelbase', 'sp.trunk_liters': 'Boot', 'sp.weight_kg': 'Weight',
@@ -831,7 +837,10 @@
   function pageCar(main) {
     const src = state.data.sources.new;
     main.innerHTML = html`${header(t('car.title'), '&nbsp;', { period: false })}${staleNotice(src)}<div id="car"></div>`;
-    lazy(main.querySelector('#car'), 'data/car_timeline.json', T => {
+    // The timeline still works without the used prices
+    const usedPrices = getJSON('data/used_prices.json').catch(() => ({}));
+    lazy(main.querySelector('#car'), 'data/car_timeline.json', async T => {
+      T.used = await usedPrices;
       const models = T.models ??= buildModels(T);
       const wanted = location.hash.split('/')[2] || store.get('car');
       const busiest = () => [...models.values()].reduce((a, m) => (m.versions.length && m.trims.flatMap(x => x.events).length > (a ? a.trims.flatMap(x => x.events).length : 0) ? m : a), null);
@@ -852,6 +861,17 @@
       const draw = () => drawCar(view, M, T, uid => { state.trim = uid; draw(); view.querySelector('.trim[aria-pressed=true]').focus({ preventScroll: true }); });
       draw();
     });
+  }
+
+  function usedCard(u) {
+    const sub = t('car.usedSub', fdate(state.data.sources.used.scraped_at));
+    if (!u) return card('', t('car.used'), '', `<p class="used-none">${t('car.usedNone')}</p>`, sub);
+    const few = u.n < 10 ? ` · ${t('car.usedFew')}` : '';
+    return card('', t('car.used'), '', `<div class="used"><div class="used-main">
+        <div><span class="kpi-label">${t('car.usedPrice')}</span><div class="kpi-value">≈ ${num(u.price)}<small>DT</small></div></div>
+        <div><span class="kpi-label">${t('car.usedKm')}</span><div class="kpi-value">${u.km ? `≈ ${num(u.km)}<small>km</small>` : '–'}</div></div>
+        <p>${t('car.usedN', num(u.n), u.since)}${few}</p>${u.shared.length ? `<p>${t('car.usedShared', esc(u.shared.join(', ')))}</p>` : ''}</div>
+      ${u.years.length ? `<table><thead><tr>${['col.year', 'col.avgPrice', 'col.avgKm', 'col.count'].map((k, i) => `<th scope="col" class="${i ? 'num' : ''}"><span>${t(k)}</span></th>`).join('')}</tr></thead><tbody>${u.years.map(y => `<tr><td>${y.year}</td><td class="num"><b style="font-weight:600">${dt(y.price)}</b></td><td class="num">${num(y.km)}</td><td class="num mu">${num(y.n)}</td></tr>`).join('')}</tbody></table>` : ''}</div>`, sub);
   }
 
   function drawCar(view, M, T, select) {
@@ -879,6 +899,7 @@
         ${card('', t('car.chart'), '<span class="hint">DT</span>', '<div id="c-car"></div>', t('car.chartSub'))}
         ${card('', t('car.trims'), `<span class="hint">${num(M.trims.length)}</span>`, `<div class="trims">${M.trims.length > 1 ? `<button type="button" class="trim" data-uid="" aria-pressed="${!one}"><span>${t('car.allTrims')}</span></button>` : ''}${M.trims.map((x, n) => `<button type="button" class="trim" data-uid="${esc(x.uid)}" aria-pressed="${x === one}"><i class="${n >= SERIES_COLORS.length ? 'dash' : ''}" style="--c:${SERIES_COLORS[n % SERIES_COLORS.length]}"></i><span>${esc(x.trim)}</span>${x.listed ? '' : `<span class="tag">${t('car.off')}</span>`}<b>${num(x.price)}</b></button>`).join('')}</div>`)}
       </div>
+      ${usedCard(T.used[M.label])}
       ${card('', t('car.timeline'), '', `<ol class="timeline">${timelineGroups(trims).map(({ i, lines }) => {
         const wide = i && (D(T.scrapes[i]) - D(T.scrapes[i - 1])) / 864e5 > GAP_DAYS;
         return `<li><div class="tl-date"><b>${fdate(T.scrapes[i])}</b>${wide ? `<span class="mu">${t('car.since', fdate(T.scrapes[i - 1]))}</span>` : ''}</div><div class="tl-lines">${lines.map(e => {

@@ -9,6 +9,7 @@ Reads the scraper outputs and writes small files under data/:
 - eu_listings.json    AutoScout24 listings, column-packed
 - new_trims.json      automobile.tn new-car trims, column-packed
 - car_timeline.json   change log of every new-car trim ever listed (see car_timeline.py)
+- used_prices.json    average used price and mileage of each new-car model (see used_match.py)
 
 Usage:
     python build_dashboard_data.py                  # daily run (CI)
@@ -25,6 +26,8 @@ from collections import Counter
 from datetime import datetime, timezone
 
 import car_timeline
+import used_clean
+import used_match
 
 NEW_FILE = "automobile_tn_new_cars.json"
 USED_FILE = "9annas_tn_used_cars.json"
@@ -194,7 +197,11 @@ def new_snapshot(data, top_brands=12):
 
 
 def used_snapshot(data, top_models=30):
-    cars = clean_used(data.get("cars") or [])
+    cars = data.get("cars") or []
+    if cars and "price_listed" not in cars[0]:
+        # Old commits, from before the scraper cleaned its listings
+        cars = used_clean.clean_listings([used_clean.keep_listed(c) for c in cars], used_clean.new_car_names())
+    cars = clean_used(cars)
     if not cars:
         return None
     models = [m for m, _ in Counter(model_key(c) for c in cars if c.get("model")).most_common(top_models)]
@@ -343,6 +350,20 @@ def build_eu(data):
     }
 
 
+def build_used_prices(timeline, used):
+    """Average used price and mileage for every model of the new-car timeline."""
+    models = {}
+    for uid, car in timeline["cars"].items():
+        state, _ = car_timeline.replay(uid, car["log"])
+        info = models.setdefault((car["brand"], car["model"]), {"electric": False, "battery": False, "prices": []})
+        info["electric"] |= state.get("fuel_type") == "electric"
+        info["battery"] |= bool(state.get("battery_kwh"))
+        info["prices"].append(state["price"])
+    stats = used_match.match(models, clean_used(used.get("cars") or []), int(day(used.get("scraped_at"))[:4] or datetime.now().year))
+    print(f"Used prices matched for {len(stats)} of {len(models)} new-car models")
+    return {f"{brand} {model}": s for (brand, model), s in sorted(stats.items())}
+
+
 def build_catalog_history(history):
     # The first snapshot has nothing to compare against: every trim shows up as "added"
     entries = sorted((e for e in (history or {}).get("entries", []) if e["summary"].get("total_before")), key=lambda e: e["date"])
@@ -388,6 +409,7 @@ def main():
     timeline = car_timeline.seed_from_git(NEW_FILE, brand_name) if args.seed_from_git else load_json(TIMELINE_FILE)
     timeline = car_timeline.update(timeline, new, brand_name)
     save_json(timeline, TIMELINE_FILE)
+    save_json(build_used_prices(timeline, used), os.path.join(OUT_DIR, "used_prices.json"))
 
     eu_cars = eu.get("cars") or []
     dashboard = {

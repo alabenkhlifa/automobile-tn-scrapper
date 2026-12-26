@@ -33,6 +33,8 @@ from typing import Optional, List
 
 import httpx
 
+import used_clean
+
 
 # =============================================================================
 # DATA MODEL
@@ -76,6 +78,12 @@ class NineannasCar:
     # Images
     thumbnail: str = ""
     images: List[str] = field(default_factory=list)
+
+    # What the seller typed, before cleaning (see used_clean.py)
+    brand_listed: str = ""
+    model_listed: str = ""
+    price_listed: Optional[int] = None
+    mileage_listed: Optional[int] = None
 
     # Metadata
     listing_date: str = ""
@@ -144,28 +152,6 @@ def parse_description(text: str) -> dict:
             else:
                 specs[key] = value
     return specs
-
-
-MIN_PLAUSIBLE_PRICE = 2000   # TND — below this, API price is likely junk
-MAX_PLAUSIBLE_PRICE = 300000  # TND — above this in title extraction, likely a phone number
-MAX_PLAUSIBLE_MILEAGE = 500000  # km — above this, mileage is likely a typo
-MIN_PLAUSIBLE_MILEAGE = 10  # km — below this, likely default/wrong
-LOW_MILEAGE_THRESHOLD = 100  # km — suspicious if car is older than 2 years
-CURRENT_YEAR = datetime.now().year
-
-# French number patterns in titles: "28.500", "28 500"
-TITLE_PRICE_RE = re.compile(r'(\d{2,3})[.\s\u00a0](\d{3})\b')
-
-
-def extract_price_from_text(text: str) -> Optional[int]:
-    """Try to extract a plausible price from title/description text.
-    Only matches French thousands format (e.g. '28.500', '28 500').
-    Skips bare numbers to avoid matching years or phone numbers."""
-    for m in TITLE_PRICE_RE.finditer(text):
-        val = int(m.group(1)) * 1000 + int(m.group(2))
-        if MIN_PLAUSIBLE_PRICE <= val <= MAX_PLAUSIBLE_PRICE:
-            return val
-    return None
 
 
 def parse_location(location_str: str) -> str:
@@ -313,30 +299,16 @@ class NineannasScraper:
 
         title = ad.get("title", "").strip()
 
-        # Price: use API value, fallback to title/description if implausible
-        price_tnd = price if price >= MIN_PLAUSIBLE_PRICE else None
-        if not price_tnd:
-            price_tnd = extract_price_from_text(title) or extract_price_from_text(description)
-
-        # Mileage: discard implausible values
-        mileage = specs.get("mileage_km")
-        year = specs.get("year")
-        if mileage is not None:
-            if mileage < MIN_PLAUSIBLE_MILEAGE or mileage > MAX_PLAUSIBLE_MILEAGE:
-                mileage = None
-            elif mileage < LOW_MILEAGE_THRESHOLD and year and (CURRENT_YEAR - year) >= 2:
-                # < 100 km on a car 2+ years old is almost certainly wrong
-                mileage = None
-
+        # brand, model, price_tnd and mileage_km come from the *_listed fields in _clean()
         car = NineannasCar(
             id=str(ad_id),
-            brand=specs.get("brand", ""),
-            model=specs.get("model", ""),
+            brand_listed=specs.get("brand", ""),
+            model_listed=specs.get("model", ""),
+            price_listed=used_clean.read_price(price, title, description),
+            mileage_listed=specs.get("mileage_km"),
             full_name=title,
             url=f"{self.SITE_URL}/ad/{ad_id}",
-            price_tnd=price_tnd,
             year=specs.get("year"),
-            mileage_km=mileage,
             condition=specs.get("condition", ""),
             cv_fiscal=specs.get("cv_fiscal"),
             cylindree=specs.get("cylindree", ""),
@@ -363,7 +335,7 @@ class NineannasScraper:
                 data = json.load(f)
             existing_cars = data.get("cars", [])
             # Rebuild car objects from existing data
-            for car_dict in existing_cars:
+            for car_dict in map(used_clean.keep_listed, existing_cars):
                 car = NineannasCar(**{
                     k: v for k, v in car_dict.items()
                     if k in NineannasCar.__dataclass_fields__
@@ -470,7 +442,7 @@ class NineannasScraper:
                     car = self._ad_to_car(ad)
 
                     # Filter out junk: no brand, brand is "Autres", or fully Arabic title
-                    if not car.brand or car.brand.lower() == "autres":
+                    if not car.brand_listed or car.brand_listed.lower() == "autres":
                         filtered += 1
                         continue
                     if car.full_name and not re.search(r'[a-zA-Z0-9]', car.full_name):
@@ -479,7 +451,7 @@ class NineannasScraper:
 
                     new_cars.append(car)
 
-                    if car.price_tnd:
+                    if car.price_listed:
                         self.stats["with_price"] += 1
 
                     if (i + 1) % 100 == 0:
@@ -509,6 +481,8 @@ class NineannasScraper:
                 # Prepend new cars (most recent first) to existing
                 self.cars = new_cars + self.cars
 
+        self._clean()
+
         # Deduplicate by ID, then by title+brand (catch reposts with different IDs)
         seen_ids = set()
         seen_titles = set()
@@ -525,6 +499,12 @@ class NineannasScraper:
         self.cars = deduped
 
         print(f"\n   Total cars after merge: {len(self.cars)}")
+
+    def _clean(self):
+        """Correct price, mileage, brand and model of every listing, and drop ads that are not cars."""
+        cleaned = used_clean.clean_listings([asdict(c) for c in self.cars], used_clean.new_car_names())
+        print(f"\n   Cleaned listings: {len(self.cars) - len(cleaned)} dropped (parts, rentals, reposts)")
+        self.cars = [NineannasCar(**c) for c in cleaned]
 
     def save_to_json(self, filename: str = "9annas_tn_used_cars.json"):
         """Save to JSON with metadata and stats."""
