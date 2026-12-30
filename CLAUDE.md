@@ -66,6 +66,7 @@ python 9annas_scraper.py --skip-images      # skip image URL fetching
 - Reverse-engineered cursor pagination: offset encoded as `num_to_letters(id+99) + "A" + num_to_letters(timestamp-1420070400)` where digit d → chr(98+d) uppercase
 - Parses specs from description field (French `Key: Value` format)
 - Incremental mode (default): loads existing JSON and collects new ads until the first known ID, then keeps paginating to the end only to learn which ads are online
+- `original_url`: the ad on the site 9annas took it from (Tayara, automobile.tn, Tunisie Annonce), built from `sourceId` and `externalId` (`ORIGINAL_URLS`)
 - Expired ads: a listing no longer online gets `expired_on` in the JSON, which keeps it for the price averages; the CSV and `data/used_listings.json` hold online ads only. Nothing is marked when a run saw under 98% of the site's `hits`
 - Data cleaning lives in `used_clean.py` and runs on every listing at each scrape: prices typed in thousands (62 → 62 000 DT), phone numbers and dummy prices dropped, mileage typed in thousands (160 → 160 000 km), brand/model corrected from the title, parts/rental ads and reposts removed. Seller's values are kept in `brand_listed`, `model_listed`, `price_listed`, `mileage_listed`; edit the rules, not the cleaned fields
 - `used_match.py` averages used price and mileage per new-car model (`data/used_prices.json`, built by `build_dashboard_data.py`)

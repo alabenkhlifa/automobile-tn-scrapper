@@ -31,6 +31,7 @@ import argparse
 from datetime import datetime
 from dataclasses import dataclass, asdict, field
 from typing import Optional, List
+from urllib.parse import quote
 
 import httpx
 
@@ -51,6 +52,7 @@ class NineannasCar:
     model: str = ""
     full_name: str = ""
     url: str = ""
+    original_url: str = ""  # the ad on the site where 9annas found it
 
     # Pricing
     price_tnd: Optional[int] = None
@@ -112,6 +114,24 @@ def num_to_letters(n: int) -> str:
 def encode_offset(ad_id: int, timestamp: int) -> str:
     """Encode ad ID and timestamp into cursor offset string."""
     return num_to_letters(ad_id + 99) + "A" + num_to_letters(timestamp - TIMESTAMP_EPOCH_OFFSET)
+
+
+# =============================================================================
+# ORIGINAL ADS
+# =============================================================================
+
+# sourceId of an ad -> its address on the site 9annas took it from, given its externalId
+ORIGINAL_URLS = {
+    1: "http://www.tunisie-annonce.com/DetailsAnnonceAuto.asp?cod_ann={}",
+    2: "https://www.tayara.tn/item/{}/",
+    13: "https://www.automobile.tn/fr/occasion/{}",
+}
+
+
+def original_url(ad: dict) -> str:
+    """Address of the original ad, empty when its site is not known."""
+    template, external_id = ORIGINAL_URLS.get(ad.get("sourceId")), ad.get("externalId")
+    return template.format(quote(str(external_id))) if template and external_id else ""
 
 
 # =============================================================================
@@ -391,19 +411,19 @@ class NineannasScraper:
             print(f"   First page: {len(ads)} ads")
             self.stats["pages_fetched"] += 1
 
-            # Step 3: Paginate to the end, collecting new ads and the ids of every ad online
+            # Step 3: Paginate to the end, collecting new ads and the id and original address of every ad online
             print("\n[Step 3] Paginating through results...")
             all_new_ads = []
-            online_ids = set()
+            online = {}
             reached_known = False
             page = 1
 
             while True:
                 new_in_batch = 0
-                seen_before = len(online_ids)
+                seen_before = len(online)
                 for ad in ads:
                     ad_id = str(ad.get("id", ""))
-                    online_ids.add(ad_id)
+                    online[ad_id] = original_url(ad)
                     if reached_known:
                         continue
                     if ad_id in known_ids:
@@ -416,12 +436,12 @@ class NineannasScraper:
 
                 self.stats["ads_found"] += len(ads)
 
-                if len(online_ids) == seen_before:
+                if len(online) == seen_before:
                     print(f"   Page {page} repeats earlier ads, stopping")
                     break
 
                 if not reached_known or page % 100 == 0:
-                    print(f"   Page {page}: {new_in_batch} new ads, {len(online_ids)} online so far")
+                    print(f"   Page {page}: {new_in_batch} new ads, {len(online)} online so far")
 
                 # Check max pages
                 if self.max_pages and page >= self.max_pages:
@@ -494,7 +514,9 @@ class NineannasScraper:
                 # Prepend new cars (most recent first) to existing
                 self.cars = new_cars + self.cars
 
-            self._mark_expired(online_ids, total_hits)
+            for car in self.cars:
+                car.original_url = online.get(car.id) or car.original_url
+            self._mark_expired(set(online), total_hits)
 
         self._clean()
 
