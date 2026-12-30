@@ -33,7 +33,7 @@ python autoscout24_scraper.py --countries de --makes bmw,audi --condition used -
 python autoscout24_scraper.py --countries de --use-playwright  # anti-bot fallback
 
 # Run 9annas.tn used cars scraper
-python 9annas_scraper.py                    # incremental (default, stops at known listings)
+python 9annas_scraper.py                    # incremental (default: adds new listings, marks expired ones)
 python 9annas_scraper.py --full             # full scrape
 python 9annas_scraper.py --max-pages 5      # limit pages (20 ads/page)
 python 9annas_scraper.py --skip-images      # skip image URL fetching
@@ -65,7 +65,8 @@ python 9annas_scraper.py --skip-images      # skip image URL fetching
 - `NineannasCar` dataclass with car specs + thumbnail + list of image URLs
 - Reverse-engineered cursor pagination: offset encoded as `num_to_letters(id+99) + "A" + num_to_letters(timestamp-1420070400)` where digit d → chr(98+d) uppercase
 - Parses specs from description field (French `Key: Value` format)
-- Incremental mode (default): loads existing JSON, stops pagination at known ad IDs
+- Incremental mode (default): loads existing JSON and collects new ads until the first known ID, then keeps paginating to the end only to learn which ads are online
+- Expired ads: a listing no longer online gets `expired_on` in the JSON, which keeps it for the price averages; the CSV and `data/used_listings.json` hold online ads only. Nothing is marked when a run saw under 98% of the site's `hits`
 - Data cleaning lives in `used_clean.py` and runs on every listing at each scrape: prices typed in thousands (62 → 62 000 DT), phone numbers and dummy prices dropped, mileage typed in thousands (160 → 160 000 km), brand/model corrected from the title, parts/rental ads and reposts removed. Seller's values are kept in `brand_listed`, `model_listed`, `price_listed`, `mileage_listed`; edit the rules, not the cleaned fields
 - `used_match.py` averages used price and mileage per new-car model (`data/used_prices.json`, built by `build_dashboard_data.py`)
 - Rate limiting: 0.3s between search pages, semaphore(10) for images, exp backoff on 429/403

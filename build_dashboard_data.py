@@ -5,7 +5,7 @@ Build the compact data files behind the dashboard app (index.html).
 Reads the scraper outputs and writes small files under data/:
 - dashboard.json      aggregates for every dashboard page + source freshness
 - history.json        time series, upserted on every run (one point per day)
-- used_listings.json  cleaned 9annas listings, column-packed for the browser
+- used_listings.json  cleaned 9annas listings still online, column-packed for the browser
 - eu_listings.json    AutoScout24 listings, column-packed
 - new_trims.json      automobile.tn new-car trims, column-packed
 - car_timeline.json   change log of every new-car trim ever listed (see car_timeline.py)
@@ -432,7 +432,7 @@ def main():
         "year": c["year"], "km": c.get("mileage_km"), "price": c["price_tnd"], "gov": c.get("governorate"),
         "fuel": normalize_fuel(c.get("fuel_type")), "gearbox": (c.get("transmission") or "").capitalize() or None,
         "thumb": c.get("thumbnail"),
-    } for c in clean_used(used.get("cars") or [])]
+    } for c in clean_used(used.get("cars") or []) if not c.get("expired_on")]
     save_json(pack(used_rows, ["id", "brand", "model", "title", "year", "km", "price", "gov", "fuel", "gearbox", "thumb"]),
               os.path.join(OUT_DIR, "used_listings.json"))
 

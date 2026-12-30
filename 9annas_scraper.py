@@ -8,6 +8,7 @@ Features:
 - Cursor-based pagination through /search and /searchmore endpoints
 - Image URL extraction via /images/ endpoint
 - Incremental mode: only fetches new listings since last run
+- Marks the listings that are no longer online; the CSV leaves them out
 - 10 concurrent image fetches with 0.2s delay
 
 Run:
@@ -88,6 +89,7 @@ class NineannasCar:
     # Metadata
     listing_date: str = ""
     scraped_at: str = ""
+    expired_on: str = ""  # day the ad was found gone from 9annas, empty while it is online
 
     def __post_init__(self):
         if not self.scraped_at:
@@ -184,6 +186,9 @@ class NineannasScraper:
     MAX_RETRIES = 3
     BACKOFF_BASE = 2  # seconds
 
+    # Share of the online ads a run must have seen before a missing one counts as expired
+    MIN_COVERAGE = 0.98
+
     HEADERS = {
         'Content-Type': 'application/json',
         'Accept': 'application/json, text/plain, */*',
@@ -216,6 +221,7 @@ class NineannasScraper:
             "pages_fetched": 0,
             "ads_found": 0,
             "new_ads": 0,
+            "newly_expired": 0,
             "images_fetched": 0,
             "with_price": 0,
             "with_images": 0,
@@ -385,30 +391,37 @@ class NineannasScraper:
             print(f"   First page: {len(ads)} ads")
             self.stats["pages_fetched"] += 1
 
-            # Step 3: Paginate and collect all new ads
+            # Step 3: Paginate to the end, collecting new ads and the ids of every ad online
             print("\n[Step 3] Paginating through results...")
             all_new_ads = []
-            stop = False
+            online_ids = set()
+            reached_known = False
             page = 1
 
             while True:
                 new_in_batch = 0
+                seen_before = len(online_ids)
                 for ad in ads:
                     ad_id = str(ad.get("id", ""))
+                    online_ids.add(ad_id)
+                    if reached_known:
+                        continue
                     if ad_id in known_ids:
-                        # Found a known listing — stop pagination
-                        print(f"   Page {page}: hit known listing (id={ad_id}), stopping")
-                        stop = True
-                        break
+                        # Everything older was collected by a previous run
+                        print(f"   Page {page}: hit known listing (id={ad_id}), only checking which ads are online from here")
+                        reached_known = True
+                        continue
                     all_new_ads.append(ad)
                     new_in_batch += 1
 
                 self.stats["ads_found"] += len(ads)
 
-                if stop:
+                if len(online_ids) == seen_before:
+                    print(f"   Page {page} repeats earlier ads, stopping")
                     break
 
-                print(f"   Page {page}: {new_in_batch} new ads")
+                if not reached_known or page % 100 == 0:
+                    print(f"   Page {page}: {new_in_batch} new ads, {len(online_ids)} online so far")
 
                 # Check max pages
                 if self.max_pages and page >= self.max_pages:
@@ -481,6 +494,8 @@ class NineannasScraper:
                 # Prepend new cars (most recent first) to existing
                 self.cars = new_cars + self.cars
 
+            self._mark_expired(online_ids, total_hits)
+
         self._clean()
 
         # Deduplicate by ID, then by title+brand (catch reposts with different IDs)
@@ -499,6 +514,24 @@ class NineannasScraper:
         self.cars = deduped
 
         print(f"\n   Total cars after merge: {len(self.cars)}")
+
+    def _mark_expired(self, online_ids: set, total_hits: int):
+        """Mark the listings 9annas no longer shows, and unmark any it shows again."""
+        if not total_hits or len(online_ids) < self.MIN_COVERAGE * total_hits:
+            print(f"\n   Saw {len(online_ids):,} of {total_hits:,} ads: too few to tell which ones expired")
+            return
+
+        today = datetime.now().date().isoformat()
+        for car in self.cars:
+            if car.id in online_ids:
+                car.expired_on = ""
+            elif not car.expired_on:
+                car.expired_on = today
+                self.stats["newly_expired"] += 1
+        print(f"\n   Newly expired: {self.stats['newly_expired']:,}")
+
+        # Of several ads for the same car the first is kept: let that be one still online
+        self.cars.sort(key=lambda car: bool(car.expired_on))
 
     def _clean(self):
         """Correct price, mileage, brand and model of every listing, and drop ads that are not cars."""
@@ -521,6 +554,7 @@ class NineannasScraper:
             "scraped_at": datetime.now().isoformat(),
             "source": "9annas.tn",
             "total": len(self.cars),
+            "online": sum(1 for c in self.cars if not c.expired_on),
             "stats": {
                 "with_price": len(prices),
                 "with_images": sum(1 for c in self.cars if c.images),
@@ -536,22 +570,23 @@ class NineannasScraper:
         print(f"Saved to {filename}")
 
     def save_to_csv(self, filename: str = "9annas_tn_used_cars.csv"):
-        """Save to CSV with images as semicolon-separated URLs."""
-        if not self.cars:
+        """Save the listings still online to CSV, with images as semicolon-separated URLs."""
+        online = [c for c in self.cars if not c.expired_on]
+        if not online:
             print("No cars to save")
             return
 
-        fieldnames = list(NineannasCar.__dataclass_fields__.keys())
+        fieldnames = [name for name in NineannasCar.__dataclass_fields__ if name != "expired_on"]
 
         with open(filename, 'w', newline='', encoding='utf-8') as f:
-            writer = csv.DictWriter(f, fieldnames=fieldnames)
+            writer = csv.DictWriter(f, fieldnames=fieldnames, extrasaction="ignore")
             writer.writeheader()
-            for car in self.cars:
+            for car in online:
                 row = asdict(car)
                 row['images'] = '; '.join(row['images']) if row['images'] else ''
                 writer.writerow(row)
 
-        print(f"Saved {len(self.cars)} cars to {filename}")
+        print(f"Saved {len(online)} cars to {filename}, left out {len(self.cars) - len(online)} expired")
 
     def print_summary(self):
         """Print scraping summary."""
@@ -563,6 +598,7 @@ class NineannasScraper:
         print(f"   Pages fetched: {self.stats['pages_fetched']}")
         print(f"   Ads found: {self.stats['ads_found']}")
         print(f"   New ads: {self.stats['new_ads']}")
+        print(f"   Newly expired: {self.stats['newly_expired']}")
         print(f"   Images fetched: {self.stats['images_fetched']}")
         print(f"   Errors: {self.stats['errors']}")
 
